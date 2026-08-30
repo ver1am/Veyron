@@ -34,6 +34,27 @@ public:
 
 extern I2C Wire;
 
+class SPI {
+    public:
+    uint8_t SCK;
+    uint8_t MOSI;
+    uint8_t MISO;
+    uint8_t CS;
+
+    SPI(uint8_t SCKpin,uint8_t MOSIpin,
+        uint8_t MISOpin,uint8_t CSpin);
+
+    void init();
+
+    void StartByte();
+
+    uint8_t SendByte(uint8_t byte);
+
+    void StopByte();
+};
+
+extern SPI Spi;
+
 // class UART {
 //     uint8_t time_us = 104; // 9600 baud = 104.17 us
 //     void bitdelay(bool bit);

@@ -159,16 +159,29 @@ class Pin {
         };
         
         public:
+
+            static inline void output(uint32_t mask) {
+                GPIO_REG_WRITE(GPIO_ENABLE_W1TS_ADDRESS, mask);
+            }
+
+            static inline void input(uint32_t mask) {
+                GPIO_REG_WRITE(GPIO_ENABLE_W1TC_ADDRESS, mask);
+            }
+        
             /// @brief 
             /// @param dir OUTPUT or INPUT or INPUT_PULLUP
             static inline void direction(uint8_t DPIN,direction dir) {
+                uint32_t reg_gpc = GPIO_PIN_ADDR(GPIO_ID_PIN(DPIN));
+
                 if (dir == OUTPUT) {
+                    GPIO_REG_WRITE(reg_gpc, GPIO_REG_READ(reg_gpc) & (0xF << 4));
                     GPIO_REG_WRITE(GPIO_ENABLE_W1TS_ADDRESS, (1 << DPIN));
                 } else if (dir == INPUT) {
                     GPIO_REG_WRITE(GPIO_ENABLE_W1TC_ADDRESS, (1 << DPIN));
+                    CLEAR_PERI_REG_MASK(GPIO_MUX_REG[DPIN], PERIPHS_IO_MUX_PULLUP);
                 } else if (dir == INPUT_PULLUP) {
                     GPIO_REG_WRITE(GPIO_ENABLE_W1TC_ADDRESS, (1 << DPIN));
-                    SET_PERI_REG_MASK(GPIO_MUX_REG[DPIN],PERIPHS_IO_MUX_PULLUP);
+                    SET_PERI_REG_MASK(GPIO_MUX_REG[DPIN], PERIPHS_IO_MUX_PULLUP);
                 }
             }
 
@@ -180,7 +193,12 @@ class Pin {
                 return (GPIO_REG_READ(GPIO_IN_ADDRESS) >> DPIN) & 1;
             }
 
-            static inline void write(uint8_t DPIN,bool value) {
+            // For debug
+            static inline bool readOutput(uint8_t DPIN) {
+                return (GPIO_REG_READ(GPIO_OUT_ADDRESS) >> DPIN) & 1;
+            }
+
+            static inline void write(uint8_t DPIN,uint8_t value) {
                 if (value)
                     GPIO_REG_WRITE(GPIO_OUT_W1TS_ADDRESS, (1 << DPIN));
                 else

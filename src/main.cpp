@@ -1,12 +1,12 @@
 #include "FastSerial.h"
-// #include "Delay.h"
+#include "Delay.h"
 #include "Byte.h" 
 #include "Pin.h"
 #include "interuptions.h"
 #include "Graphics.h"
 #include "Random.h"
 #include "ssd1306.h"
-// #include "TextHelper.h"
+#include "TextHelper.h"
 
 // #define BLUE_LEVO 3
 // #define BLUE_PRAVO 4
@@ -111,38 +111,13 @@
 //     http_send(pcb,HTMLabout);
 // }
 
-extern "C" {
-    void asm_pin(uint8_t pin,uint8_t status);
-}
-
-extern "C" void setup() { 
+extern "C" void setup() {
     FastSerial::begin<9600>();
-    // WiFicfg cfg = WiFicfgrouter("Dialect","12345678",AUTH_WPA_WPA2_PSK);
-    // WiFiset(ROUTER,cfg);
-    Pin::direction(BUILTIN_LED,OUTPUT);
-
-    // // WiFicfg cfg = WiFicfgclient("Xiaomi_Ivan","0507887284");
-    // // WiFiset(CLIENT,cfg);
-    // // WiFiconnect();
-
-    // // WiFimode(CLIENT);
-    // // WiFiautoconnect(0);
-
-    // // WiFicfg cfg = WiFicfgscan(NULL,NULL,0,0);
-    // // WiFiscan(&cfg,scan);
-
-    // delay_ms(1000);
-
-    // http_route("/",index,true);
-    // http_route("/about",about);
-    // http_begin(80);
-}
-uint8_t ticks = 0;
-
-extern "C" void loop() {
-    asm_pin(BUILTIN_LED,(ticks++ % 2));
+    Spi.init();
     delay_ms(1000);
+    FastSerial::println(Spi.SendByte(0xAC));
 }
+extern "C" void loop() {}
 
 // Monitor<ssd1306driver> OLED;
 

@@ -44,8 +44,6 @@
         // 1. Function select MUST be done first and NOT overwritten
         Pin::func(sdapin);
         Pin::func(sclpin);
-        // if (sdapin == 4) PIN_FUNC_SELECT(PERIPHS_IO_MUX_GPIO4_U, FUNC_GPIO4);
-        // if (sclpin == 5) PIN_FUNC_SELECT(PERIPHS_IO_MUX_GPIO5_U, FUNC_GPIO5);
 
         // 2. Set as output (enable register)
         Pin::direction(sdapin,OUTPUT);
@@ -127,6 +125,71 @@
 
     I2C Wire(4,5);
 #endif
+
+// GPIO
+SPI::SPI(uint8_t SCKpin,uint8_t MOSIpin,uint8_t MISOpin,uint8_t CSpin) :
+SCK(SCKpin),MOSI(MOSIpin),MISO(MISOpin),CS(CSpin) {}
+
+void SPI::init() {
+    Pin::func(SCK);
+    Pin::func(MOSI);
+    Pin::func(MISO);
+    Pin::func(CS);
+    
+    // Pin::output((1 << SCK) | (1 << MOSI) | (1 << CS));
+    // Pin::input(1 << MISO);
+    Pin::direction(SCK,OUTPUT);
+    Pin::direction(MOSI,OUTPUT);
+    Pin::direction(CS,OUTPUT);
+    Pin::direction(MISO,INPUT);
+
+    Pin::write(SCK, 0);
+    Pin::write(CS, 1);
+}
+
+void SPI::StartByte() {
+    // Последовательность входа в ISP (как в ArduinoISP)
+    
+    // 1. SCK уже в LOW (из init)
+    // 2. Первый RESET LOW
+    Pin::write(CS, 0);
+    delay_ms(20);
+    
+    // 3. Короткий HIGH-импульс (сброс ISP state machine)
+    Pin::write(CS, 1);
+    delay_us(100);
+    
+    // 4. Снова RESET LOW (держим для ISP)
+    Pin::write(CS, 0);
+    delay_ms(50);
+}
+
+uint8_t SPI::SendByte(uint8_t byte) {
+    uint8_t returnbyte = 0;
+
+    for (uint8_t i = 0; i < 8; i++) {
+        Pin::write(MOSI,(byte >> 7) & 1);
+        delay_ms(100);
+        byte <<= 1;
+
+        Pin::write(SCK,1);
+        delay_us(10);
+
+        returnbyte <<= 1;
+        returnbyte |= Pin::read(MISO);
+
+        Pin::write(SCK,0);
+        delay_us(10);
+    }
+
+    return returnbyte;
+}
+
+void SPI::StopByte() {
+    Pin::write(CS,1);
+}
+
+SPI Spi(D5,D6,D7,D1);
 
 // void UART::begin(uint16_t baudrate,uint8_t RXpin,uint8_t TXpin) {
 //     time_us = 1000000UL / baudrate;
