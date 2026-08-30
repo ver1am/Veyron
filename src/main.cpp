@@ -115,7 +115,11 @@ extern "C" void setup() {
     FastSerial::begin<9600>();
     Spi.init();
     delay_ms(1000);
+    Spi.StartByte();
     FastSerial::println(Spi.SendByte(0xAC));
+    FastSerial::println(Spi.SendByte(0x53));
+    FastSerial::println(Spi.SendByte(0x00));
+    FastSerial::println(Spi.SendByte(0x00));
 }
 extern "C" void loop() {}
 

@@ -171,10 +171,10 @@ class Pin {
             /// @brief 
             /// @param dir OUTPUT or INPUT or INPUT_PULLUP
             static inline void direction(uint8_t DPIN,direction dir) {
-                uint32_t reg_gpc = GPIO_PIN_ADDR(GPIO_ID_PIN(DPIN));
-
                 if (dir == OUTPUT) {
-                    GPIO_REG_WRITE(reg_gpc, GPIO_REG_READ(reg_gpc) & (0xF << 4));
+                    uint32_t pin_addr = PERIPHS_GPIO_BASEADDR + GPIO_PIN_ADDR(DPIN);
+                    
+                    CLEAR_PERI_REG_MASK(pin_addr, GPIO_PIN_SOURCE_MASK | GPIO_PIN_PAD_DRIVER_MASK);
                     GPIO_REG_WRITE(GPIO_ENABLE_W1TS_ADDRESS, (1 << DPIN));
                 } else if (dir == INPUT) {
                     GPIO_REG_WRITE(GPIO_ENABLE_W1TC_ADDRESS, (1 << DPIN));
