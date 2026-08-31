@@ -148,18 +148,13 @@ void SPI::init() {
 }
 
 void SPI::StartByte() {
-    // Последовательность входа в ISP (как в ArduinoISP)
-    
-    // 1. SCK уже в LOW (из init)
-    // 2. Первый RESET LOW
+
     Pin::write(CS, 0);
     delay_ms(20);
-    
-    // 3. Короткий HIGH-импульс (сброс ISP state machine)
+
     Pin::write(CS, 1);
     delay_us(100);
-    
-    // 4. Снова RESET LOW (держим для ISP)
+
     Pin::write(CS, 0);
     delay_ms(50);
 }
@@ -169,7 +164,6 @@ uint8_t SPI::SendByte(uint8_t byte) {
 
     for (uint8_t i = 0; i < 8; i++) {
         Pin::write(MOSI,(byte >> 7) & 1);
-        delay_ms(100);
         byte <<= 1;
 
         Pin::write(SCK,1);

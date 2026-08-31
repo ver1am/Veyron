@@ -127,9 +127,9 @@ public:
         print((const char*)str);
     }
 
+    static constexpr const char* hex_chars = "0123456789ABCDEF";
+
     static void print_hex(const char* str) {
-        static const char hex_chars[] = "0123456789ABCDEF";
-        
         while (*str) {
             uint8_t byte = (uint8_t)*str;
             write('0');
@@ -139,6 +139,14 @@ public:
             write(' ');
             str++;
         }
+    }
+
+    static void print_hex(uint8_t byte) {
+        write('0');
+        write('x');
+        write(hex_chars[byte >> 4]);      // старший полубайт
+        write(hex_chars[byte & 0x0F]);    // младший полубайт
+        write(' ');
     }
 
     // Шаблон для вывода любых целочисленных типов
