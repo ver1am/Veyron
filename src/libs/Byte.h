@@ -1,8 +1,8 @@
 #pragma once
 #include <cstdint>
 #include "c_types.h"
-#include "Delay.h"
-#include <Pin.h>
+#include "libs/Delay.h"
+#include <libs/Pin.h>
 
 #if defined(__AVR__)
     #include <avr/io.h>
