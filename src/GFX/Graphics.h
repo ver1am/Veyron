@@ -6,6 +6,7 @@
 struct Glyph {
     char ch;
     uint8_t data[MAX_WIDTH];
+    uint8_t len;
 };
 
 struct Font {
@@ -242,26 +243,26 @@ class Monitor {
                     uint8_t max_limit = rotate ? Driver::height : Driver::width;
 
                     for (uint8_t i = 0; text[i] != 0; i++) {
-                        const uint8_t* data = nullptr;
+                        const Glyph* glyph = nullptr;
 
                         for (uint8_t j = 0; j < font.NUMSYMBOLS; j++) { // Find char in bitmap
                             char curent_ch = font.symbols[j].ch;
                             if (curent_ch == text[i]) {
-                                data = font.symbols[j].data;
+                                glyph = &font.symbols[j];
                                 break;
                             }
                         }
 
-                        if (data == nullptr) return;
+                        if (glyph == nullptr) return;
 
-                        if (main_axis+font.SIZE > max_limit) {
-                            side_axis += font.HEIGHT + 1; // * bits + 1 zazor
+                        if (main_axis+glyph->len > max_limit) {
+                            side_axis += glyph->len + 1; // * bits + 1 zazor
                             main_axis = 0;
                         }
 
-                        parent.Hardware.Setpxs(cursorchik.xCur,cursorchik.yCur,data,font.SIZE,1);
+                        parent.Hardware.Setpxs(cursorchik.xCur,cursorchik.yCur,glyph->data,glyph->len,1);
 
-                        main_axis += font.SIZE+1;
+                        main_axis += glyph->len+1;
                     }
                 }
         };
