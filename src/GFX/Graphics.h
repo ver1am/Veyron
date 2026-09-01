@@ -8,10 +8,6 @@ struct Font {
     uint8_t SIZE;
 };
 
-// TODO PSTR для текста
-// TODO Сделать абстрактнее с страницами
-// TODO Сделать учет разворота экрана
-
 // 25.08.2026 Спустя 2 недели или 3 вернулся для рефакторинга мощного
 
 template <typename Driver>
@@ -96,6 +92,7 @@ class Monitor {
                     return fb[index(x,y)];
                 }
 
+                // TODO Сделать через простой алгоритм
                 // Совместимо с ThreeD
                 // Алгоритм брезенхема
                 void SetLine(int x1, int y1, int x2, int y2, uint8_t Color = 1) {
