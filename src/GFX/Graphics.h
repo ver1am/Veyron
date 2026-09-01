@@ -99,7 +99,12 @@ class Monitor {
                     auto& fb = parent.framebuffer;
 
                     if (x1 == x2 || y1 == y2) { // Simple line
-
+                        if (x1 == x2) {
+                            
+                            for (;y1 != y2;y1++) {
+                                fb[index(x1,y1)] = mask(y);
+                            }
+                        }
                         return
                     }
                     
@@ -275,6 +280,8 @@ class Monitor {
 
         display Display;
 };
+
+///
 
 struct Vec3 {
     float x,y,z;
