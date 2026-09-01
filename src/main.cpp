@@ -188,11 +188,21 @@
 // };
 // unsigned int firmware_bin_len = 692;
 
-extern "C" void setup() {
-    FastSerial::begin<9600>();
+#include "RTOS/RTOS.h"
+
+volatile uint16_t ticks = 0;
+
+void task1() {
+    while (1) {
+        ticks++;
+        Pin::write(BUILTIN_LED,(ticks % 250) == 0);
+    }
 }
 
-extern "C" void loop() {}
+void user_setup() {
+    Pin::direction(BUILTIN_LED,OUTPUT);
+    setTask(task1,1);
+}
 
 // Monitor<ssd1306driver> OLED;
 

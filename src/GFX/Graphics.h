@@ -1,5 +1,5 @@
 #include "pgmspace.h"
-#include "TextHelper.h"
+#include "libs/TextHelper.h"
 
 template <typename T>
 struct Font {
@@ -92,23 +92,21 @@ class Monitor {
                     return fb[index(x,y)];
                 }
 
-                // TODO Сделать через простой алгоритм
                 // Совместимо с ThreeD
-                // Алгоритм брезенхема
+                // Алгоритм брезенхема / Линия простая
                 void SetLine(int x1, int y1, int x2, int y2, uint8_t Color = 1) {
                     auto& fb = parent.framebuffer;
 
                     if (x1 == x2 || y1 == y2) { // Simple line
-                        if (x1 == x2) {
-                            
-                            for (;y1 != y2;y1++) {
-                                fb[index(x1,y1)] = mask(y);
-                            }
+                        uint8_t& one = x1 == x2 ? y1 : x1;
+                        uint8_t& two = x1 == x2 ? y2 : x2;
+
+                        for (;one != two;one++) {
+                            fb[index(x1,y1)] = mask(y);
                         }
                         return
                     }
-                    
-                    // TODO Разделить на брезенхема и на простые
+
                     int dx = abs(x2 - x1);
                     int dy = abs(y2 - y1);
 
