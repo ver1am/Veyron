@@ -1,14 +1,9 @@
-#include "avr/io.h"
-#include "avr/pgmspace.h"
-#define SIZESYM 3
+#include "c_types.h"
 
-struct Glyph {
-    char ch;
-    uint8_t data[SIZESYM];
-};
+#include "GFX/Graphics.h"
 
-const Glyph PROGMEM symbols[] = {
-    {'A', {0x3F,0xC8, 0x3F}},
+const Glyph ASCII_bitmap[] = {
+    {'A', {0x3F,0xC8,0x3F}},
     {'B', {0xFF,0x91,0x6E}},
     {'C', {0x7E,0x81,0x81}},
     {'D', {0xFF,0x81,0x7E}},
@@ -49,4 +44,10 @@ const Glyph PROGMEM symbols[] = {
     {',', {0x02,0x03,0x00}}
 };
 
-constexpr uint8_t NUMSYMBOLS = sizeof(symbols) / sizeof(symbols[0]);
+constexpr uint8_t NUMASCII = sizeof(ASCII_bitmap) / sizeof(ASCII_bitmap[0]);
+
+Font ASCII = {.symbols = ASCII_bitmap,.NUMSYMBOLS = NUMASCII,.HEIGHT = 8,.WIDTH = 8};
+
+const Glyph TempleOS[] = {
+    {'A', {0x03,0x0C,0x38,0xC8,0xC8,0x38,0x0C,0x03}}
+};

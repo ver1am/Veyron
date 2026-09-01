@@ -1,11 +1,18 @@
 #include "pgmspace.h"
 #include "libs/TextHelper.h"
 
-template <typename T>
+#define MAX_WIDTH 8 // You can change this but not smaller than current fonts
+
+struct Glyph {
+    char ch;
+    uint8_t data[MAX_WIDTH];
+};
+
 struct Font {
-    const T* symbols;
-    uint8_t NUMSYMBOLS; // ! 255
-    uint8_t SIZE;
+    const Glyph* symbols;
+    uint16_t NUMSYMBOLS; // ! 255
+    uint8_t HEIGHT;
+    uint8_t WIDTH;
 };
 
 // 25.08.2026 Спустя 2 недели или 3 вернулся для рефакторинга мощного
@@ -21,8 +28,6 @@ class Monitor {
         static constexpr size_t SCREENBYTES = (Driver::width * Driver::height) / 8;
 
         framebyte framebuffer[SCREENBYTES] = {};
-        
-        bool rotate = true;
 
         void init() {
             Driver::initf();
@@ -165,23 +170,18 @@ class Monitor {
                     }
                 }
 
-                // TODO Можно улучшить
-                void Setpxs(uint8_t x, uint8_t y, const uint8_t* bitmap, uint8_t SIZE, uint8_t flash = false) {
+                // Uses for font
+                void Setpxs(uint8_t x, uint8_t y, const uint8_t* bitmap, uint8_t SIZE,bool rotate = false) {
                     auto& fb = parent.framebuffer;
 
                     uint16_t idx = index(x,y);
 
-                    framebyte buffer[SIZE] = {};
-
-                    for (uint8_t i = 0; i < SIZE; i++) {
-                        buffer[i] = (flash) ? pgm_read_byte(&bitmap[i]) : bitmap[i];
-                    }
-
-                    if (parent.rotate) {
+                    if (rotate) {
+                        // Rotated
                         for (uint8_t j = 0; j < 8; j++) {
                             for (uint8_t i = 0; i < SIZE; i++) {
 
-                                uint8_t bit = (buffer[i] >> j) & 1;
+                                uint8_t bit = (bitmap[i] >> j) & 1;
 
                                 uint8_t bitpos = (i + (y % 8)) % 8;
 
@@ -194,8 +194,9 @@ class Monitor {
                             idx++;
                         }
                     } else {
+                        // Default
                         for (uint8_t j = 0; j < SIZE; j++) {
-                            fb[idx] = buffer[j];
+                            fb[idx] = bitmap[j];
                             idx++;
                         }
                     }
@@ -234,24 +235,17 @@ class Monitor {
                     if (!fill) parent.Hardware.Fill(x1,y1,x2,y2,0);
                 }
 
-                // NOTE Заменил стринг
-                template <typename F>
-                void Text(STRING text,F font, CursorS& cursorchik, char bits = 9) {
+                void Text(STRING text,Font font, CursorS& cursorchik = Cur, bool rotate = false) {
 
-                    uint8_t& main_axis = parent.rotate ? cursorchik.yCur : cursorchik.xCur;
-                    uint8_t& side_axis = parent.rotate ? cursorchik.xCur : cursorchik.yCur;
-                    uint8_t max_limit = parent.rotate ? Driver::height : Driver::width;
-
-                    // NOTE Заглушки
-                    // uint8_t& main_axis = cursorchik.xCur;
-                    // uint8_t& side_axis = cursorchik.yCur;
-                    // uint8_t max_limit = Driver::width;
+                    uint8_t& main_axis = rotate ? cursorchik.yCur : cursorchik.xCur;
+                    uint8_t& side_axis = rotate ? cursorchik.xCur : cursorchik.yCur;
+                    uint8_t max_limit = rotate ? Driver::height : Driver::width;
 
                     for (uint8_t i = 0; text[i] != 0; i++) {
                         const uint8_t* data = nullptr;
 
-                        for (uint8_t j = 0; j < font.NUMSYMBOLS; j++) {
-                            char curent_ch = pgm_read_byte(&font.symbols[j].ch); // !
+                        for (uint8_t j = 0; j < font.NUMSYMBOLS; j++) { // Find char in bitmap
+                            char curent_ch = font.symbols[j].ch;
                             if (curent_ch == text[i]) {
                                 data = font.symbols[j].data;
                                 break;
@@ -261,7 +255,7 @@ class Monitor {
                         if (data == nullptr) return;
 
                         if (main_axis+font.SIZE > max_limit) {
-                            side_axis += bits; // 8 bits + 1 zazor
+                            side_axis += font.HEIGHT + 1; // * bits + 1 zazor
                             main_axis = 0;
                         }
 
