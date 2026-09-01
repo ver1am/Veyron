@@ -98,6 +98,11 @@ class Monitor {
                 void SetLine(int x1, int y1, int x2, int y2, uint8_t Color = 1) {
                     auto& fb = parent.framebuffer;
 
+                    if (x1 == x2 || y1 == y2) { // Simple line
+
+                        return
+                    }
+                    
                     // TODO Разделить на брезенхема и на простые
                     int dx = abs(x2 - x1);
                     int dy = abs(y2 - y1);
