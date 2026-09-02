@@ -1,5 +1,7 @@
+#pragma once
+
 #include "pgmspace.h"
-#include "libs/TextHelper.h"
+#include "TextHelper.h"
 
 #define MAX_WIDTH 8 // You can change this but not smaller than current fonts
 
@@ -12,8 +14,11 @@ struct Glyph {
 struct Font {
     const Glyph* symbols;
     uint16_t NUMSYMBOLS; // ! 255
-    uint8_t HEIGHT;
-    uint8_t WIDTH;
+};
+
+struct CursorS {
+    uint8_t xCur = 0;
+    uint8_t yCur = 0;
 };
 
 // 25.08.2026 Спустя 2 недели или 3 вернулся для рефакторинга мощного
@@ -53,6 +58,11 @@ class Monitor {
 
             public:
                 hardware(Monitor& m) : parent(m) {};
+
+                // 0-3
+                void rotate(uint8_t rot) {
+                    Driver::rotate(rot);
+                }
 
                 void ToVRAM() {
                     Driver::ToVRAM(parent.framebuffer,parent.SCREENBYTES);
@@ -108,9 +118,9 @@ class Monitor {
                         uint8_t& two = x1 == x2 ? y2 : x2;
 
                         for (;one != two;one++) {
-                            fb[index(x1,y1)] = mask(y);
+                            fb[index(x1,y1)] = mask(y1);
                         }
-                        return
+                        return;
                     }
 
                     int dx = abs(x2 - x1);
@@ -144,7 +154,8 @@ class Monitor {
                     }
                 }
 
-                void Fill(uint8_t x1, uint8_t y1,uint8_t x2,uint8_t y2,bool color = true) {
+                // Color 0-1, Inversion 2
+                void Fill(uint8_t x1, uint8_t y1,uint8_t x2,uint8_t y2,uint8_t color = 1) {
                     auto& fb = parent.framebuffer;
 
                     for (;x1 <= x2; x1++) {
@@ -152,7 +163,9 @@ class Monitor {
                             uint16_t idx = index(x1,y);
 
                             if (((y%8) == 0) && (y2 - y >= 7)) {
-                                if (color) {
+                                if (color == 2) {
+                                    fb[idx] = ~fb[idx]; // Invert
+                                } else if (color) {
                                     fb[idx] = 0xFF;
                                 } else {
                                     fb[idx] = 0x00;
@@ -160,7 +173,9 @@ class Monitor {
                                 y += 8; 
                             } else {
                                 framebyte msk = mask(y); 
-                                if (color) {
+                                if (color == 2) {
+                                    fb[idx] = fb[idx] ^ msk; // Invert
+                                } else if (color) {
                                     fb[idx] |= msk;
                                 } else {
                                     fb[idx] &= ~msk;
@@ -209,12 +224,7 @@ class Monitor {
             public:
                 display(Monitor& m) : parent(m) {};
 
-                struct CursorS {
-                    uint8_t xCur = 0;
-                    uint8_t yCur = 0;
-                }; // 28.07.26 Я сделал в разы ООП
-
-                CursorS Cur;
+                CursorS Cur; // 28.07.26 Я сделал в разы ООП
 
                 void inline SetCursor(uint8_t xCursor, uint8_t yCursor) {
                     Cur.xCur = xCursor;
@@ -236,7 +246,9 @@ class Monitor {
                     if (!fill) parent.Hardware.Fill(x1,y1,x2,y2,0);
                 }
 
-                void Text(STRING text,Font font, CursorS& cursorchik = Cur, bool rotate = false) {
+                // Returns how many text width owned
+                uint8_t Text(STRING text,Font& font, CursorS& cursorchik, bool rotate = false) {
+                    uint8_t width = 0;
 
                     uint8_t& main_axis = rotate ? cursorchik.yCur : cursorchik.xCur;
                     uint8_t& side_axis = rotate ? cursorchik.xCur : cursorchik.yCur;
@@ -253,17 +265,19 @@ class Monitor {
                             }
                         }
 
-                        if (glyph == nullptr) return;
+                        if (glyph == nullptr) return width;
 
                         if (main_axis+glyph->len > max_limit) {
-                            side_axis += glyph->len + 1; // * bits + 1 zazor
+                            side_axis += 8 + 1; // 8 bits + 1 zazor // NOTE Хардкод для шрифтов больше 8 пикселей
                             main_axis = 0;
                         }
 
-                        parent.Hardware.Setpxs(cursorchik.xCur,cursorchik.yCur,glyph->data,glyph->len,1);
+                        parent.Hardware.Setpxs(cursorchik.xCur,cursorchik.yCur,glyph->data,glyph->len,rotate);
 
                         main_axis += glyph->len+1;
+                        width += glyph->len+1;
                     }
+                    return width;
                 }
         };
         

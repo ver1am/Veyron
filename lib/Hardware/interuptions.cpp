@@ -1,3 +1,3 @@
-#include <libs/interuptions.h>
+#include <interuptions.h>
 
 intr::ISR intr::otpravka[16] = {};

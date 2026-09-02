@@ -1,7 +1,7 @@
 // I2C
 
 #include <cstdint>
-#include <Byte.h>
+#include "Byte.h"
 
 #define DEVICE_X 128
 #define DEVICE_Y 32
@@ -91,5 +91,11 @@ struct ssd1306driver {
             Wire.SendByte(framebuffer[i]);
         }
         Wire.StopByte();
+    }
+
+    // 0-3
+    static inline void rotate(uint8_t rot) {
+        sendcmd(rot % 2 == 0 ? ROTATE__X : ROTATE__);
+        sendcmd(rot >= 2 ? ROTATE_I : ROTATE_IX);
     }
 };

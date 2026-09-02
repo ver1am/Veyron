@@ -1,10 +1,8 @@
-#include "libs/FastSerial.h"
-#include "libs/Delay.h"
-#include "libs/Byte.h" 
-#include "libs/Pin.h"
-#include "libs/interuptions.h"
-#include "libs/Random.h"
-#include "libs/TextHelper.h"
+#include "../lib/Hardware/FastSerial.h"
+#include "../lib/Hardware/Delay.h"
+#include "../lib/GFX/Graphics.h"
+#include "../lib/GFX/Fonts.h"
+#include "../lib/GFX/ssd1306.h"
 
 // #define BLUE_LEVO 3
 // #define BLUE_PRAVO 4
@@ -188,15 +186,37 @@
 // };
 // unsigned int firmware_bin_len = 692;
 
-extern "C" void setup() {
+Monitor<ssd1306driver> OLED;
 
+#include "../lib/GFX/Menu.h"
+
+Menu<OLED> menu;
+
+punct startpool[] = {
+    {.name = "MENU",.next = NULL},
+    {.name = "A",.next = NULL}
+};
+
+punct* startp[] = {&startpool[0],&startpool[1],NULL};
+
+page Start = {
+    .puncts = startp
+};
+
+extern "C" void setup() {
+    FastSerial::begin<9600>();
+    OLED.Hardware.begin();
+    OLED.Hardware.rotate(1);
+    menu.drawpage(&Start,ASCII);
+    OLED.Hardware.ToVRAM();
 }
+
 
 extern "C" void loop() {
+    delay_ms(1000);
     
+    OLED.Hardware.ToVRAM();
 }
-
-// Monitor<ssd1306driver> OLED;
 
 // ThreeD<OLED> Three;
 

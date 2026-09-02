@@ -123,7 +123,7 @@
         delay_us(2);
     }
 
-    I2C Wire(4,5);
+    I2C Wire(D2,D1);
 #endif
 
 // GPIO

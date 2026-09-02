@@ -4,7 +4,7 @@
 
 #define STATICEXPR static constexpr
 
-#define STRING const unsigned char*
+#define STRING const char*
 
 //SFINAE
 
