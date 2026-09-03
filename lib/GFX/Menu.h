@@ -35,6 +35,10 @@ class Menu {
         Gfx.Hardware.ToVRAM();
     }
 
+    void yield() {
+        system_wdt_feed(); // Esp8266
+    }
+
     public:
 
     void select(uint8_t x1,uint8_t y1,uint8_t x2,uint8_t y2) {
@@ -80,7 +84,43 @@ class Menu {
         select(0,2,16,4);
     }
 
-    void menu(page* Startpage,Font& font) {
+    void menu(page* Startpage, Font& font, uint8_t pin_up, uint8_t pin_down, uint8_t pin_enter) {
+        page* curr = Startpage;
+        uint8_t idx = 0;
+        uint8_t count = 0;
+    
+        while (curr->puncts[count]) count++;
+
+        while (true) {
+            drawpage(curr, font);
         
-    }    
+            for (uint8_t i = 0; i < 3; i++) {
+                select(0, 2 + idx * charh, 16, 4 + idx * charh);
+                tovram();
+                delay_ms(150);
+            }
+
+            if (Pin::read(pin_up) && idx + 1 < count) {
+                select(0, 2 + idx * charh, 16, 4 + idx * charh);
+                tovram();
+                selectanim(curr, font, idx, idx + 1);
+                idx++;
+            } 
+            else if (Pin::read(pin_down) && idx > 0) {
+                select(0, 2 + idx * charh, 16, 4 + idx * charh);
+                tovram();
+                selectanim(curr, font, idx, idx - 1);
+                idx--;
+            } 
+            else if (Pin::read(pin_enter) && curr->puncts[idx]->next) {
+                curr = curr->puncts[idx]->next;
+                idx = 0;
+                count = 0;
+                while (curr->puncts[count]) count++;
+            }
+
+            yield();
+        }
+    }
+
 };
