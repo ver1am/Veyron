@@ -74,7 +74,7 @@ class Monitor {
                 }
 
                 // Only cleans framebuffer, not VRAM
-                void clearVRAM() {
+                void clearBUFF() {
                     auto& fb = parent.framebuffer;
 
                     for (uint8_t &i : fb) {
@@ -211,9 +211,20 @@ class Monitor {
                         }
                     } else {
                         // Default
+                        uint8_t shift = y % 8;
+
                         for (uint8_t j = 0; j < SIZE; j++) {
-                            fb[idx] = bitmap[j];
+                            fb[idx] |= bitmap[j] << shift;
                             idx++;
+                        }
+
+                        if (shift != 0) {
+                            idx = index(x,y+8); // Если не умешяется
+
+                            for (uint8_t j = 0; j < SIZE; j++) {
+                                fb[idx] |= bitmap[j] >> (8 - shift);
+                                idx++;
+                            }
                         }
                     }
                 }

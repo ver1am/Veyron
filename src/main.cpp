@@ -1,8 +1,8 @@
-#include "../lib/Hardware/FastSerial.h"
-#include "../lib/Hardware/Delay.h"
-#include "../lib/GFX/Graphics.h"
-#include "../lib/GFX/Fonts.h"
-#include "../lib/GFX/ssd1306.h"
+#include "FastSerial.h"
+#include "Delay.h"
+#include "Graphics.h"
+#include "Fonts.h"
+#include "ssd1306.h"
 
 // #define BLUE_LEVO 3
 // #define BLUE_PRAVO 4
@@ -188,12 +188,14 @@
 
 Monitor<ssd1306driver> OLED;
 
-#include "../lib/GFX/Menu.h"
+#include "Menu.h"
 
 Menu<OLED> menu;
 
+extern page Test;
+
 punct startpool[] = {
-    {.name = "MENU",.next = NULL},
+    {.name = "MENU",.next = &Test},
     {.name = "A",.next = NULL}
 };
 
@@ -203,18 +205,36 @@ page Start = {
     .puncts = startp
 };
 
+punct testpool[] = {
+    {.name = "AAA",.next = &Start}
+};
+
+punct* testp[] = {&testpool[0],NULL};
+
+page Test = {
+    .puncts = testp
+};
+
 extern "C" void setup() {
     FastSerial::begin<9600>();
     OLED.Hardware.begin();
     OLED.Hardware.rotate(1);
-    menu.drawpage(&Start,ASCII);
+    menu.drawpage(&Start,TempleOSfont);
     OLED.Hardware.ToVRAM();
 }
 
+page* Current = &Start;
 
 extern "C" void loop() {
-    delay_ms(1000);
+    menu.drawpage(Current,TempleOSfont);
     
+    delay_ms(1000);
+    menu.selectanim(&Start,TempleOSfont,1,0);
+    delay_ms(5000);
+    menu.drawpage(menu.press(&Start,0),TempleOSfont);
+    OLED.Hardware.ToVRAM();
+    delay_ms(5000);
+    menu.drawpage(menu.press(&Test,0),TempleOSfont);
     OLED.Hardware.ToVRAM();
 }
 
