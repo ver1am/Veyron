@@ -1,15 +1,6 @@
 #pragma once
 #include <cstdint>
 #include "c_types.h"
-#include "Delay.h"
-#include "Pin.h"
-
-#if defined(__AVR__)
-    #include <avr/io.h>
-#elif defined(ESP8266)
-    #include <eagle_soc.h>
-    #include <gpio.h>
-#endif
 
 class I2C {
     uint8_t sdapin;
@@ -54,6 +45,31 @@ class SPI {
 };
 
 extern SPI Spi;
+
+class IR {
+    uint8_t IRpin;
+
+    bool send = 0;
+    uint16_t target = 0;
+    uint16_t ticks = 0; 
+
+    void blink();
+    static void callback();
+
+    static IR* instance;
+
+    uint8_t tackt = 13;
+public:
+    // inits pin, you need just call NEC();
+    void init();
+
+    void NECbyte(uint8_t byte);
+    void NEC(uint8_t byte0, uint8_t byte1);
+
+    IR(uint8_t DPIN);
+};
+
+extern IR ir;
 
 // class UART {
 //     uint8_t time_us = 104; // 9600 baud = 104.17 us

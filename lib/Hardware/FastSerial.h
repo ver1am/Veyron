@@ -6,13 +6,14 @@
 #elif defined(ESP8266)
     #include <uart_register.h>
     #include <eagle_soc.h>
-    #include <ets_sys.h>  // Добавь этот заголовок - там есть BIT
+    #include <ets_sys.h>
     extern "C" void yield(void);
 #endif
 
 class FastSerial {
+    inline static uint8_t peeked_byte = 0; // C++17 Прикол
+    inline static bool has_peeked = false;
 public:
-
     FastSerial() = delete;
 
     // RX = Receive, If you want send and receive: 1 | true
@@ -60,6 +61,8 @@ public:
     }
 
     static inline bool available() {
+        if (has_peeked) return true;
+
         #if defined(__AVR__)
             return (UCSR0A & (1 << RXC0)); 
         #elif defined(ESP8266)
@@ -78,7 +81,25 @@ public:
         #endif
     }
 
+    static inline uint8_t peek() {
+        if (!has_peeked) {
+            if (available()) {
+                peeked_byte = read();
+                has_peeked = true;
+            } else {
+                return 0;
+            }
+        }
+        return peeked_byte;
+    }
+
+    // read eates byte from buffer. Use peek() for check and not eat
     static inline uint8_t read() {
+        if (has_peeked) {
+            has_peeked = false;
+            return peeked_byte;
+        }
+
         #if defined(__AVR__)
             return UDR0;
         #elif defined(ESP8266)

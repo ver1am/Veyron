@@ -21,10 +21,10 @@ class intr {
         // Указатель на ISR равняется para который тоже указатель на ISR
         ISR* isr = (ISR*)para;
 
-        isr->func();
-
         // Сброс прерывания бита
         *isr->intrbit = isr->clr_v;
+
+        isr->func();
     }
 
     public:

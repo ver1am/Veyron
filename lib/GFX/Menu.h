@@ -8,15 +8,39 @@ struct page {
     punct** puncts;
 };
 
-struct punct {
+struct switch_t {
+    STRING on;
+    STRING off;
+    bool* status;
+};
+
+struct button_t {
     STRING name;
     page* next;
     void (*func)();
 };
 
+struct punct {
+    union {
+        switch_t switcher;
+        button_t button;
+    };
+};
+
+enum MenuAction {
+    Up,
+    Down,
+    Enter,
+    None
+};
+
 template <auto& Gfx>
 class Menu {
     static uint8_t constexpr charh = 9;
+
+    page* curr;
+    uint8_t idx;
+    uint8_t count;
 
     uint8_t text(STRING text,Font& font,uint8_t x,uint8_t y) {
         CursorS cur;
@@ -43,10 +67,6 @@ class Menu {
         rectanglexor(x1,y1,x2,y2);
     }
 
-    page* press(page* PAGE,uint8_t select) {
-        return PAGE->puncts[select]->next;
-    }
-
     void selectanim(page* PAGE,Font& FONT,uint8_t punctfrom,uint8_t punctto,uint8_t timems = 100) {
         char operato = punctfrom > punctto ? -1 : 1;
 
@@ -71,56 +91,61 @@ class Menu {
         clear();
         uint8_t height = 0;
         for (uint8_t i = 0; PAGE->puncts[i] != NULL;i++) {
-            text(PAGE->puncts[i]->name,font,0,height);
+            if (PAGE->puncts[i]->switcher.status != NULL) {
+                STRING txt = *PAGE->puncts[i]->switcher.status ? PAGE->puncts[i]->switcher.on : PAGE->puncts[i]->switcher.off;
+                text(txt,font,0,height);
+            } else if (PAGE->puncts[i]->button.name != NULL) {
+                text(PAGE->puncts[i]->button.name,font,0,height);
+            }
             height += charh;
         }
     }
 
-    void draw(page* PAGE,Font& font) {
-        clear();
-        drawpage(PAGE,font);
-        select(0,2,16,4);
+    void menu_init(page* Startpage) {
+        curr = Startpage;
+        idx = 0;
+        count = 0;
+        
+        while (curr->puncts[count]) count++;
     }
 
-    void menu(page* Startpage, Font& font, uint8_t pin_up, uint8_t pin_down, uint8_t pin_enter) {
-        page* curr = Startpage;
-        uint8_t idx = 0;
-        uint8_t count = 0;
-    
-        while (curr->puncts[count]) count++;
-
-        while (true) {
-            drawpage(curr, font);
+    // call this in loop, u need menu_init before it
+    void menu_loop(page* Startpage, Font& font, MenuAction (*get_action)()) {
+        drawpage(curr, font);
         
-            for (uint8_t i = 0; i < 3; i++) {
-                select(0, 2 + idx * charh, 16, 4 + idx * charh);
-                tovram();
-                delay_ms(150);
-            }
+        for (uint8_t i = 0; i < 3; i++) {
+            select(0, 2 + idx * charh, 16, 4 + idx * charh);
+            tovram();
+            delay_ms(150);
+        }
 
-            if (Pin::read(pin_up) && idx + 1 < count) {
-                select(0, 2 + idx * charh, 16, 4 + idx * charh);
-                tovram();
-                selectanim(curr, font, idx, idx + 1);
-                idx++;
-            } 
-            else if (Pin::read(pin_down) && idx > 0) {
-                select(0, 2 + idx * charh, 16, 4 + idx * charh);
-                tovram();
-                selectanim(curr, font, idx, idx - 1);
-                idx--;
-            } 
-            else if (Pin::read(pin_enter)) {
-                if (curr->puncts[idx]->next == NULL) {
-                    curr->puncts[idx]->func();
-                } else {
-                    curr = curr->puncts[idx]->next;
+        MenuAction act = get_action();
+
+        if (act == Up && idx + 1 < count) {
+            select(0, 2 + idx * charh, 16, 4 + idx * charh);
+            tovram();
+            selectanim(curr, font, idx, idx + 1);
+            idx++;
+        } 
+        else if (act == Down && idx > 0) {
+            select(0, 2 + idx * charh, 16, 4 + idx * charh);
+            tovram();
+            selectanim(curr, font, idx, idx - 1);
+            idx--;
+        } 
+        else if (act == Enter) {
+            if (curr->puncts[idx]->switcher.status != NULL) {
+                *curr->puncts[idx]->switcher.status ^= 1;
+            } else if (curr->puncts[idx]->button.name != NULL) {
+                if (curr->puncts[idx]->button.func == NULL) {
+                    curr = curr->puncts[idx]->button.next;
                     idx = 0;
                     count = 0;
                     while (curr->puncts[count]) count++;
+                } else {
+                    curr->puncts[idx]->button.func(); // 04.09.26 Это пиздец с указателями эти ->->->
                 }
             }
         }
     }
-
 };

@@ -192,11 +192,13 @@ Monitor<ssd1306driver> OLED;
 
 Menu<OLED> menu;
 
+bool status = false;
+
 extern page Test;
 
 punct startpool[] = {
-    {.name = "MENU",.next = &Test,.func = NULL},
-    {.name = "A",.next = NULL,.func = NULL}
+    {.button = {.name = "MENU",.next = &Test,.func = NULL}},
+    {.switcher = {.on = "AAA",.off = "A",.status = &status}}
 };
 
 punct* startp[] = {&startpool[0],&startpool[1],NULL};
@@ -206,7 +208,7 @@ page Start = {
 };
 
 punct testpool[] = {
-    {.name = "AAA",.next = &Start,.func = NULL}
+    {.button = {.name = "AAA",.next = &Start,.func = NULL}}
 };
 
 punct* testp[] = {&testpool[0],NULL};
@@ -216,26 +218,44 @@ page Test = {
 };
 
 extern "C" void setup() {
-    FastSerial::begin<9600>();
+    FastSerial::begin<9600,1>();
     OLED.Hardware.begin();
     OLED.Hardware.rotate(1);
-    menu.drawpage(&Start,TempleOSfont);
-    OLED.Hardware.ToVRAM();
+    Pin::direction(D5,INPUT_PULLUP);
+    Pin::direction(D6,INPUT_PULLUP);
+    Pin::direction(D7,INPUT_PULLUP);
+    Pin::direction(BUILTIN_LED,OUTPUT);
+
+    // menu.menu_init(&Start);
+
+    ir.init();
 }
 
-page* Current = &Start;
+MenuAction readSerialInput() {
+    if (!FS::available()) return MenuAction::None;
+
+    char c = FS::read();
+    
+    if (c == '\r' || c == '\n' || c == ' ') {
+        return MenuAction::None;
+    }
+
+    if (c == 'w') return MenuAction::Up;
+    if (c == 's') return MenuAction::Down;
+    if (c == 'd') return MenuAction::Enter;
+    
+    return MenuAction::None;
+}
 
 extern "C" void loop() {
-    menu.drawpage(Current,TempleOSfont);
-    
+    // menu.menu_loop(&Start,TempleOSfont,readSerialInput);
     delay_ms(1000);
-    menu.selectanim(&Start,TempleOSfont,1,0);
-    delay_ms(5000);
-    menu.drawpage(menu.press(&Start,0),TempleOSfont);
-    OLED.Hardware.ToVRAM();
-    delay_ms(5000);
-    menu.drawpage(menu.press(&Test,0),TempleOSfont);
-    OLED.Hardware.ToVRAM();
+
+    Pin::write(BUILTIN_LED,0);
+
+    ir.NEC(0x20, 0x10);
+
+    Pin::write(BUILTIN_LED,1);
 }
 
 // ThreeD<OLED> Three;
