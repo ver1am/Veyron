@@ -1,6 +1,5 @@
 #pragma once
 
-#include "pgmspace.h"
 #include "TextHelper.h"
 
 #define MAX_WIDTH 8 // You can change this but not smaller than current fonts

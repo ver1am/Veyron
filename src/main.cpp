@@ -195,8 +195,8 @@ Menu<OLED> menu;
 extern page Test;
 
 punct startpool[] = {
-    {.name = "MENU",.next = &Test},
-    {.name = "A",.next = NULL}
+    {.name = "MENU",.next = &Test,.func = NULL},
+    {.name = "A",.next = NULL,.func = NULL}
 };
 
 punct* startp[] = {&startpool[0],&startpool[1],NULL};
@@ -206,7 +206,7 @@ page Start = {
 };
 
 punct testpool[] = {
-    {.name = "AAA",.next = &Start}
+    {.name = "AAA",.next = &Start,.func = NULL}
 };
 
 punct* testp[] = {&testpool[0],NULL};

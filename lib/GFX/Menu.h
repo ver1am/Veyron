@@ -1,5 +1,6 @@
 #include "TextHelper.h"
 #include "Graphics.h"
+#include "Pin.h"
 
 struct punct;
 
@@ -10,6 +11,7 @@ struct page {
 struct punct {
     STRING name;
     page* next;
+    void (*func)();
 };
 
 template <auto& Gfx>
@@ -33,10 +35,6 @@ class Menu {
 
     void tovram() {
         Gfx.Hardware.ToVRAM();
-    }
-
-    void yield() {
-        system_wdt_feed(); // Esp8266
     }
 
     public:
@@ -112,14 +110,16 @@ class Menu {
                 selectanim(curr, font, idx, idx - 1);
                 idx--;
             } 
-            else if (Pin::read(pin_enter) && curr->puncts[idx]->next) {
-                curr = curr->puncts[idx]->next;
-                idx = 0;
-                count = 0;
-                while (curr->puncts[count]) count++;
+            else if (Pin::read(pin_enter)) {
+                if (curr->puncts[idx]->next == NULL) {
+                    curr->puncts[idx]->func();
+                } else {
+                    curr = curr->puncts[idx]->next;
+                    idx = 0;
+                    count = 0;
+                    while (curr->puncts[count]) count++;
+                }
             }
-
-            yield();
         }
     }
 
