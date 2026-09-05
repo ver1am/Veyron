@@ -219,16 +219,19 @@ page Test = {
 
 extern "C" void setup() {
     FastSerial::begin<9600,1>();
-    OLED.Hardware.begin();
-    OLED.Hardware.rotate(1);
-    Pin::direction(D5,INPUT_PULLUP);
+    // OLED.Hardware.begin();
+    // OLED.Hardware.rotate(1);
+    // Pin::direction(D5,INPUT_PULLUP);
     Pin::direction(D6,INPUT_PULLUP);
-    Pin::direction(D7,INPUT_PULLUP);
+    // Pin::direction(D7,INPUT_PULLUP);
+
     Pin::direction(BUILTIN_LED,OUTPUT);
 
     // menu.menu_init(&Start);
 
-    ir.init();
+    // ir.init();
+
+    wifi_station_disconnect();
 }
 
 MenuAction readSerialInput() {
@@ -253,7 +256,7 @@ extern "C" void loop() {
 
     Pin::write(BUILTIN_LED,0);
 
-    ir.NEC(0x20, 0x10);
+    // ir.sendNEC(0x20DF10EF);
 
     Pin::write(BUILTIN_LED,1);
 }

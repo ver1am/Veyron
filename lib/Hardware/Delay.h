@@ -30,23 +30,34 @@
         return ccount;
     }
 
-    // Добавляем ICACHE_RAM_ATTR
+    static inline uint32_t interrupts_disable(void) {
+        uint32_t old_ps;
+        __asm__ volatile("rsil %0, 15" : "=a"(old_ps));
+        return old_ps;
+    }
+
+    static inline void interrupts_restore(uint32_t old_ps) {
+        __asm__ volatile("wsr %0, ps; isync" :: "a"(old_ps));
+    }
+
     inline void delay_us(uint32_t us) {
-        // 1. Сначала считаем целевые такты
         uint32_t ticks = us * (F_CPU / 1000000UL);
-        
-        // 2. И ТОЛЬКО ПОТОМ берем стартовую метку ccount
+
+        uint32_t saved_ps = interrupts_disable(); 
         uint32_t start = get_cycles();
 
         while ((get_cycles() - start) < ticks) {
             __asm__ volatile("nop");
         }
+
+        interrupts_restore(saved_ps); 
     }
 #endif
 
+// interupts disabled on delay
 static void delay_ms(uint16_t ms) {
     while (ms--) {
-        delay_us(1000); // Просто крутим тысячу микросекунд в цикле
+        delay_us(1000);
         #if defined(ESP8266)
             yield();
         #endif

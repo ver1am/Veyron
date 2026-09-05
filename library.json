@@ -1,0 +1,7 @@
+{
+  "name": "Veyron",
+  "version": "1.0.0",
+  "dependencies": {
+    "crankyoldgit/IRremoteESP8266": "*"
+  }
+}
