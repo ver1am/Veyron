@@ -20,6 +20,10 @@ struct button_t {
     void (*func)();
 };
 
+struct custom_t {
+
+};
+
 struct punct {
     union {
         switch_t switcher;
@@ -134,6 +138,13 @@ class Menu {
             idx--;
         } 
         else if (act == Enter) {
+            page* pnt;
+
+            if (curr->puncts[idx]->switcher.status != NULL) 
+                pnt = curr->puncts[idx].switcher;
+            else if (curr->puncts[idx]->button.name != NULL)
+                pnt = curr->puncts[idx].button;
+
             if (curr->puncts[idx]->switcher.status != NULL) {
                 *curr->puncts[idx]->switcher.status ^= 1;
             } else if (curr->puncts[idx]->button.name != NULL) {

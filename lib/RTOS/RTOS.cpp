@@ -1,4 +1,4 @@
-#include "RTOS/RTOS.h"
+#include "RTOS.h"
 
 enum task_status_t {
     READY,    // Надо заходить

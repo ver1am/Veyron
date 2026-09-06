@@ -6,6 +6,8 @@
 
 #define STRING const char*
 
+static constexpr const char *hex_chars = "0123456789ABCDEF";
+
 //SFINAE
 
 // template <bool B,typename T = void>

@@ -3,6 +3,7 @@
 #include "Graphics.h"
 #include "Fonts.h"
 #include "ssd1306.h"
+#include "HAL.h"
 
 // #define BLUE_LEVO 3
 // #define BLUE_PRAVO 4
@@ -217,21 +218,14 @@ page Test = {
     .puncts = testp
 };
 
+irrecv recv(D6);
+
 extern "C" void setup() {
     FastSerial::begin<9600,1>();
-    // OLED.Hardware.begin();
-    // OLED.Hardware.rotate(1);
-    // Pin::direction(D5,INPUT_PULLUP);
-    Pin::direction(D6,INPUT_PULLUP);
-    // Pin::direction(D7,INPUT_PULLUP);
+    OLED.Hardware.begin();
+    OLED.Hardware.rotate(1);
 
-    Pin::direction(BUILTIN_LED,OUTPUT);
-
-    // menu.menu_init(&Start);
-
-    // ir.init();
-
-    wifi_station_disconnect();
+    menu.menu_init(&Start);
 }
 
 MenuAction readSerialInput() {
@@ -251,14 +245,7 @@ MenuAction readSerialInput() {
 }
 
 extern "C" void loop() {
-    // menu.menu_loop(&Start,TempleOSfont,readSerialInput);
-    delay_ms(1000);
-
-    Pin::write(BUILTIN_LED,0);
-
-    // ir.sendNEC(0x20DF10EF);
-
-    Pin::write(BUILTIN_LED,1);
+    menu.menu_loop(&Start,TempleOSfont,readSerialInput);
 }
 
 // ThreeD<OLED> Three;
